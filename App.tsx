@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
@@ -35,6 +36,8 @@ const SCHEDULE_KEY = '@internly/schedule';
 const THEME_KEY = '@internly/theme';
 const STORAGE_RESET_KEY = '@internly/storage-reset-v1';
 
+void SplashScreen.preventAutoHideAsync();
+
 const toDateKey = (date: Date) => {
   const year = date.getFullYear();
   const month = `${date.getMonth() + 1}`.padStart(2, '0');
@@ -60,6 +63,7 @@ export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [schedule, setSchedule] = useState<Schedule>(defaultSchedule);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [isStorageHydrated, setIsStorageHydrated] = useState(false);
   const [calendarAction, setCalendarAction] = useState<'task' | 'startDate'>('task');
   const [taskModalVisible, setTaskModalVisible] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -77,6 +81,7 @@ export default function App() {
         setTasks([]);
         setSchedule(defaultSchedule);
         setTheme('light');
+        setIsStorageHydrated(true);
         return;
       }
 
@@ -102,16 +107,27 @@ export default function App() {
       if (savedTheme === 'light' || savedTheme === 'dark') {
         setTheme(savedTheme);
       }
+      setIsStorageHydrated(true);
     });
   }, []);
 
   useEffect(() => {
-    void AsyncStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule));
-  }, [schedule]);
+    if (isStorageHydrated) {
+      void AsyncStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule));
+    }
+  }, [isStorageHydrated, schedule]);
 
   useEffect(() => {
-    void AsyncStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+    if (isStorageHydrated) {
+      void AsyncStorage.setItem(THEME_KEY, theme);
+    }
+  }, [isStorageHydrated, theme]);
+
+  useEffect(() => {
+    if (isStorageHydrated) {
+      void SplashScreen.hideAsync();
+    }
+  }, [isStorageHydrated]);
 
   const deleteTask = (id: string) => {
     const nextTasks = tasks.filter((task) => task.id !== id);

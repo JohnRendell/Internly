@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Internly",
+    "slug": "Internly",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.johnrendell.internly",
+      "adaptiveIcon": {
+        "backgroundColor": "#E8F0FF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b2648b4f-d3bb-4e8b-8180-593c64795d5f"
+      }
+    },
+    "owner": "johnrendell"
+  }
+}
